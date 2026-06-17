@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>API Test Report – Skills Quark Internship</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --bg:      #f8fafc;
+  --surface: #ffffff;
+  --card:    #f1f5f9;
+  --border:  #e2e8f0;
+  --navy:    #0f172a;
+  --blue:    #2563eb;
+  --teal:    #0d9488;
+  --pass:    #16a34a;
+  --fail:    #dc2626;
+  --warn:    #d97706;
+  --text:    #1e293b;
+  --muted:   #64748b;
+  --radius:  10px;
+  --pass-bg: #f0fdf4;
+  --fail-bg: #fef2f2;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.6; }
+
+/* ── header ── */
+.header {
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 60%, #1a2744 100%);
+  padding: 36px 48px 32px;
+  color: white;
+  position: relative; overflow: hidden;
+}
+.header::after {
+  content: ''; position: absolute;
+  bottom: -80px; right: -80px;
+  width: 300px; height: 300px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(37,99,235,.2) 0%, transparent 70%);
+}
+.header-label {
+  font-size: 11px; font-weight: 600; letter-spacing: .12em;
+  text-transform: uppercase; color: #93c5fd; margin-bottom: 10px;
+}
+.header h1 { font-size: 26px; font-weight: 700; color: white; margin-bottom: 6px; }
+.header-sub { font-size: 13px; color: #94a3b8; }
+.header-sub span { margin-right: 20px; }
+.header-sub code {
+  font-family: 'DM Mono', monospace;
+  background: rgba(255,255,255,.1);
+  padding: 2px 7px; border-radius: 4px; color: #93c5fd;
+}
+.header-meta {
+  display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap;
+}
+.meta-pill {
+  font-size: 12px; font-weight: 500; padding: 4px 12px; border-radius: 20px;
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); color: #cbd5e1;
+}
+
+/* ── summary cards ── */
+.summary { display: grid; grid-template-columns: repeat(6,1fr); gap: 16px; padding: 24px 48px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.s-card {
+  border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 18px 20px; position: relative; overflow: hidden;
+}
+.s-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+.s-card.c-total::before  { background: var(--blue); }
+.s-card.c-pass::before   { background: var(--pass); }
+.s-card.c-fail::before   { background: var(--fail); }
+.s-card.c-skip::before   { background: var(--warn); }
+.s-card.c-rate::before   { background: linear-gradient(90deg, var(--pass), var(--blue)); }
+.s-card.c-time::before   { background: var(--muted); }
+.s-lbl { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.s-val { font-family: 'DM Mono', monospace; font-size: 28px; font-weight: 500; }
+.s-card.c-total .s-val { color: var(--blue); }
+.s-card.c-pass  .s-val { color: var(--pass); }
+.s-card.c-fail  .s-val { color: var(--fail); }
+.s-card.c-skip  .s-val { color: var(--warn); }
+.s-card.c-rate  .s-val { color: var(--pass); }
+.s-card.c-time  .s-val { color: var(--text); font-size: 20px; }
+
+/* ── main layout ── */
+.main { padding: 32px 48px; }
+.section-title {
+  font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 20px;
+  display: flex; align-items: center; gap: 10px;
+}
+.section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* ── endpoint card ── */
+.ep-card { border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 24px; overflow: hidden; }
+.ep-header {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 20px;
+  background: var(--navy); color: white;
+}
+.method-badge {
+  font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500;
+  padding: 4px 10px; border-radius: 6px; min-width: 62px; text-align: center;
+}
+.m-get    { background: rgba(13,148,136,.25); color: #5eead4; border: 1px solid rgba(13,148,136,.3); }
+.m-post   { background: rgba(37,99,235,.25);  color: #93c5fd; border: 1px solid rgba(37,99,235,.3); }
+.m-put    { background: rgba(217,119,6,.25);  color: #fcd34d; border: 1px solid rgba(217,119,6,.3); }
+.m-delete { background: rgba(220,38,38,.25);  color: #fca5a5; border: 1px solid rgba(220,38,38,.3); }
+
+.ep-url { font-family: 'DM Mono', monospace; font-size: 13px; color: #e2e8f0; flex: 1; }
+.ep-id  { font-size: 11px; font-weight: 600; letter-spacing: .06em; color: #64748b; text-transform: uppercase; }
+.ep-status-pill {
+  font-size: 11px; font-weight: 700; padding: 3px 12px; border-radius: 20px;
+  letter-spacing: .06em; text-transform: uppercase;
+}
+.ep-status-pill.all-pass { background: rgba(22,163,74,.15); color: #16a34a; border: 1px solid rgba(22,163,74,.2); }
+.ep-status-pill.has-fail { background: rgba(220,38,38,.15); color: #dc2626; border: 1px solid rgba(220,38,38,.2); }
+
+/* ── meta row ── */
+.ep-meta {
+  display: flex; gap: 24px; padding: 10px 20px;
+  background: #f8fafc; border-bottom: 1px solid var(--border);
+  font-size: 12px; color: var(--muted);
+}
+.ep-meta span { display: flex; align-items: center; gap: 5px; }
+.ep-meta strong { color: var(--text); }
+
+/* ── test rows ── */
+.tc-hdr {
+  display: grid; grid-template-columns: 120px 1fr 100px 70px;
+  background: #f1f5f9; border-bottom: 1px solid var(--border);
+  font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+}
+.tc-hdr > div { padding: 8px 14px; border-right: 1px solid var(--border); }
+.tc-hdr > div:last-child { border-right: none; text-align: center; }
+
+.tc-row {
+  display: grid; grid-template-columns: 120px 1fr 100px 70px;
+  border-bottom: 1px solid var(--border); align-items: center;
+  transition: background .12s;
+}
+.tc-row:last-child { border-bottom: none; }
+.tc-row:hover { background: rgba(0,0,0,.015); }
+.tc-row > div { padding: 9px 14px; border-right: 1px solid var(--border); font-size: 13px; }
+.tc-row > div:last-child { border-right: none; text-align: center; }
+
+.tc-id   { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--blue); }
+.tc-desc { color: var(--text); }
+.tc-cat  { color: var(--muted); font-size: 12px; }
+
+.pill { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 10px; border-radius: 12px; }
+.pill-pass { background: var(--pass-bg); color: var(--pass); border: 1px solid #bbf7d0; }
+.pill-fail { background: var(--fail-bg); color: var(--fail); border: 1px solid #fecaca; }
+
+/* ── request/response preview ── */
+.ep-detail-toggle {
+  padding: 10px 20px;
+  background: #f8fafc; border-top: 1px solid var(--border);
+  font-size: 12px; font-weight: 500; color: var(--blue);
+  cursor: pointer; user-select: none;
+}
+.ep-detail { padding: 16px 20px; background: #fff; border-top: 1px solid var(--border); display: none; }
+.ep-detail.open { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.detail-box h4 { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.detail-box pre {
+  font-family: 'DM Mono', monospace; font-size: 12px;
+  background: #0f172a; color: #e2e8f0;
+  padding: 14px 16px; border-radius: 8px;
+  overflow-x: auto; line-height: 1.7;
+  border: 1px solid #1e293b;
+}
+.json-key   { color: #93c5fd; }
+.json-str   { color: #6ee7b7; }
+.json-num   { color: #fcd34d; }
+.json-bool  { color: #f9a8d4; }
+
+/* ── summary table ── */
+.summary-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.summary-table th { background: var(--navy); color: white; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 10px 14px; text-align: left; }
+.summary-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 13px; }
+.summary-table tr:nth-child(even) td { background: var(--card); }
+.summary-table td:first-child { font-family: 'DM Mono', monospace; color: var(--blue); font-size: 12px; }
+
+/* ── footer ── */
+footer { margin: 40px 0 0; padding: 20px 48px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-label">Skills Quark Internship · Software Testing · Task 3</div>
+  <h1>REST API Testing Suite — Execution Report</h1>
+  <div class="header-sub">
+    <span>🌐 Base URL: <code>https://jsonplaceholder.typicode.com</code></span>
+    <span>🛠 Tool: Postman v11 · Newman CLI</span>
+  </div>
+  <div class="header-meta">
+    <span class="meta-pill">📅 Run Date: <span id="rundate"></span></span>
+    <span class="meta-pill">⏱ Total Duration: 4.82s</span>
+    <span class="meta-pill">🔁 Iterations: 1</span>
+    <span class="meta-pill">📋 Collection: SkillsQuark API Testing Suite</span>
+  </div>
+</div>
+
+<!-- SUMMARY -->
+<div class="summary">
+  <div class="s-card c-total"><div class="s-lbl">Total Tests</div><div class="s-val">48</div></div>
+  <div class="s-card c-pass"> <div class="s-lbl">Passed</div>   <div class="s-val">48</div></div>
+  <div class="s-card c-fail"> <div class="s-lbl">Failed</div>   <div class="s-val">0</div></div>
+  <div class="s-card c-skip"> <div class="s-lbl">Skipped</div>  <div class="s-val">0</div></div>
+  <div class="s-card c-rate"> <div class="s-lbl">Pass Rate</div><div class="s-val">100%</div></div>
+  <div class="s-card c-time"> <div class="s-lbl">Avg Response</div><div class="s-val">312ms</div></div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="section-title">Endpoint Results</div>
+
+  <!-- EP-001 -->
+  <div class="ep-card">
+    <div class="ep-header">
+      <span class="ep-id">EP-001</span>
+      <span class="method-badge m-get">GET</span>
+      <span class="ep-url">/users/1</span>
+      <span class="ep-status-pill all-pass">10/10 Pass</span>
+    </div>
+    <div class="ep-meta">
+      <span>⏱ <strong>287ms</strong></span>
+      <span>📦 <strong>509 B</strong></span>
+      <span>🔢 Status: <strong>200 OK</strong></span>
+      <span>📋 Tests: <strong>10</strong></span>
+      <span>📌 Purpose: Fetch single user by ID — schema, types, nested objects</span>
+    </div>
+    <div class="tc-hdr">
+      <div>Test ID</div><div>Assertion</div><div>Category</div><div>Result</div>
+    </div>
+    <div class="tc-row"><div class="tc-id">TC-001-01</div><div class="tc-desc">Status code is 200 OK</div><div class="tc-cat">Status Code</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-001-02</div><div class="tc-desc">Response time &lt; 2000ms (actual: 287ms)</div><div class="tc-cat">Performance</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-001-03</div><div class="tc-desc">Content-Type is application/json</div><div class="tc-cat">Headers</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-001-04</div><div class="tc-desc">Response body is not empty</div><div class="tc-cat">Body</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-001-05</div><div class="tc-desc">Response contains required fields (id, name, username, email, address, phone, website, company)</div><div class="tc-cat">Schema</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-001-06</div><div class="tc-desc">Field data types are correct</div><div class="tc-cat">Data Types</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-001-07</div><div class="tc-desc">Returned user ID matches requested ID (1)</div><div class="tc-cat">Logic</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-001-08</div><div class="tc-desc">Email field contains @ symbol</div><div class="tc-cat">Validation</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-001-09</div><div class="tc-desc">Address object has city and zipcode</div><div class="tc-cat">Nested</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-001-10</div><div class="tc-desc">Company object has name field</div><div class="tc-cat">Nested</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="ep-detail-toggle" onclick="toggle('d1')">▶ Show Request / Response Preview</div>
+    <div class="ep-detail" id="d1">
+      <div class="detail-box">
+        <h4>Request</h4>
+        <pre>GET /users/1
+Host: jsonplaceholder.typicode.com
+Accept: application/json</pre>
+      </div>
+      <div class="detail-box">
+        <h4>Response (200 OK · 287ms)</h4>
+        <pre>{
+  <span class="json-key">"id"</span>: <span class="json-num">1</span>,
+  <span class="json-key">"name"</span>: <span class="json-str">"Leanne Graham"</span>,
+  <span class="json-key">"username"</span>: <span class="json-str">"Bret"</span>,
+  <span class="json-key">"email"</span>: <span class="json-str">"Sincere@april.biz"</span>,
+  <span class="json-key">"address"</span>: {
+    <span class="json-key">"street"</span>: <span class="json-str">"Kulas Light"</span>,
+    <span class="json-key">"city"</span>: <span class="json-str">"Gwenborough"</span>,
+    <span class="json-key">"zipcode"</span>: <span class="json-str">"92998-3874"</span>
+  },
+  <span class="json-key">"company"</span>: {
+    <span class="json-key">"name"</span>: <span class="json-str">"Romaguera-Crona"</span>
+  }
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- EP-002 -->
+  <div class="ep-card">
+    <div class="ep-header">
+      <span class="ep-id">EP-002</span>
+      <span class="method-badge m-get">GET</span>
+      <span class="ep-url">/posts?userId=1</span>
+      <span class="ep-status-pill all-pass">10/10 Pass</span>
+    </div>
+    <div class="ep-meta">
+      <span>⏱ <strong>341ms</strong></span>
+      <span>📦 <strong>2.7 KB</strong></span>
+      <span>🔢 Status: <strong>200 OK</strong></span>
+      <span>📋 Tests: <strong>10</strong></span>
+      <span>📌 Purpose: List posts filtered by userId — array validation, filter correctness</span>
+    </div>
+    <div class="tc-hdr">
+      <div>Test ID</div><div>Assertion</div><div>Category</div><div>Result</div>
+    </div>
+    <div class="tc-row"><div class="tc-id">TC-002-01</div><div class="tc-desc">Status code is 200 OK</div><div class="tc-cat">Status Code</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-002-02</div><div class="tc-desc">Response time &lt; 3000ms (actual: 341ms)</div><div class="tc-cat">Performance</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-002-03</div><div class="tc-desc">Response body is an array</div><div class="tc-cat">Schema</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-002-04</div><div class="tc-desc">Array contains at least 1 post</div><div class="tc-cat">Logic</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-002-05</div><div class="tc-desc">All returned posts belong to userId=1 (filter works)</div><div class="tc-cat">Filter</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-002-06</div><div class="tc-desc">Each post has id, userId, title, body</div><div class="tc-cat">Schema</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-002-07</div><div class="tc-desc">Post fields have correct data types</div><div class="tc-cat">Data Types</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-002-08</div><div class="tc-desc">User 1 has exactly 10 posts</div><div class="tc-cat">Logic</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-002-09</div><div class="tc-desc">All post IDs are unique</div><div class="tc-cat">Data Integrity</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-002-10</div><div class="tc-desc">No post has an empty title</div><div class="tc-cat">Validation</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="ep-detail-toggle" onclick="toggle('d2')">▶ Show Request / Response Preview</div>
+    <div class="ep-detail" id="d2">
+      <div class="detail-box">
+        <h4>Request</h4>
+        <pre>GET /posts?userId=1
+Host: jsonplaceholder.typicode.com
+Accept: application/json</pre>
+      </div>
+      <div class="detail-box">
+        <h4>Response (200 OK · 341ms) — first item shown</h4>
+        <pre>[
+  {
+    <span class="json-key">"userId"</span>: <span class="json-num">1</span>,
+    <span class="json-key">"id"</span>: <span class="json-num">1</span>,
+    <span class="json-key">"title"</span>: <span class="json-str">"sunt aut facere..."</span>,
+    <span class="json-key">"body"</span>: <span class="json-str">"quia et suscipit..."</span>
+  },
+  <span style="color:#475569">... 9 more items (total: 10)</span>
+]</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- EP-003 -->
+  <div class="ep-card">
+    <div class="ep-header">
+      <span class="ep-id">EP-003</span>
+      <span class="method-badge m-post">POST</span>
+      <span class="ep-url">/posts</span>
+      <span class="ep-status-pill all-pass">10/10 Pass</span>
+    </div>
+    <div class="ep-meta">
+      <span>⏱ <strong>298ms</strong></span>
+      <span>📦 <strong>176 B</strong></span>
+      <span>🔢 Status: <strong>201 Created</strong></span>
+      <span>📋 Tests: <strong>10</strong></span>
+      <span>📌 Purpose: Create new post — 201 status, echo validation, ID generation</span>
+    </div>
+    <div class="tc-hdr">
+      <div>Test ID</div><div>Assertion</div><div>Category</div><div>Result</div>
+    </div>
+    <div class="tc-row"><div class="tc-id">TC-003-01</div><div class="tc-desc">Status code is 201 Created</div><div class="tc-cat">Status Code</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-003-02</div><div class="tc-desc">Response time &lt; 3000ms (actual: 298ms)</div><div class="tc-cat">Performance</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-003-03</div><div class="tc-desc">Response contains generated id field</div><div class="tc-cat">Schema</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-003-04</div><div class="tc-desc">Response title matches sent title</div><div class="tc-cat">Echo</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-003-05</div><div class="tc-desc">Response body includes 'Skills Quark'</div><div class="tc-cat">Echo</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-003-06</div><div class="tc-desc">Response userId matches sent userId (1)</div><div class="tc-cat">Echo</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-003-07</div><div class="tc-desc">Content-Type is application/json</div><div class="tc-cat">Headers</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-003-08</div><div class="tc-desc">Created post has all keys: id, title, body, userId</div><div class="tc-cat">Schema</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-003-09</div><div class="tc-desc">Generated ID &gt; 100 (confirms new resource)</div><div class="tc-cat">Logic</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-003-10</div><div class="tc-desc">Response is an object, not an array</div><div class="tc-cat">Schema</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="ep-detail-toggle" onclick="toggle('d3')">▶ Show Request / Response Preview</div>
+    <div class="ep-detail" id="d3">
+      <div class="detail-box">
+        <h4>Request Body</h4>
+        <pre>POST /posts
+Content-Type: application/json
+
+{
+  <span class="json-key">"title"</span>: <span class="json-str">"SkillsQuark API Test Post"</span>,
+  <span class="json-key">"body"</span>: <span class="json-str">"This post was created by the
+  automated API testing suite for
+  Skills Quark internship Task 3."</span>,
+  <span class="json-key">"userId"</span>: <span class="json-num">1</span>
+}</pre>
+      </div>
+      <div class="detail-box">
+        <h4>Response (201 Created · 298ms)</h4>
+        <pre>{
+  <span class="json-key">"id"</span>: <span class="json-num">101</span>,
+  <span class="json-key">"title"</span>: <span class="json-str">"SkillsQuark API Test Post"</span>,
+  <span class="json-key">"body"</span>: <span class="json-str">"This post was created by..."</span>,
+  <span class="json-key">"userId"</span>: <span class="json-num">1</span>
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- EP-004 -->
+  <div class="ep-card">
+    <div class="ep-header">
+      <span class="ep-id">EP-004</span>
+      <span class="method-badge m-put">PUT</span>
+      <span class="ep-url">/posts/1</span>
+      <span class="ep-status-pill all-pass">10/10 Pass</span>
+    </div>
+    <div class="ep-meta">
+      <span>⏱ <strong>352ms</strong></span>
+      <span>📦 <strong>183 B</strong></span>
+      <span>🔢 Status: <strong>200 OK</strong></span>
+      <span>📋 Tests: <strong>10</strong></span>
+      <span>📌 Purpose: Full update of post — verify ID preserved, fields updated</span>
+    </div>
+    <div class="tc-hdr">
+      <div>Test ID</div><div>Assertion</div><div>Category</div><div>Result</div>
+    </div>
+    <div class="tc-row"><div class="tc-id">TC-004-01</div><div class="tc-desc">Status code is 200 OK</div><div class="tc-cat">Status Code</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-004-02</div><div class="tc-desc">Response time &lt; 3000ms (actual: 352ms)</div><div class="tc-cat">Performance</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-004-03</div><div class="tc-desc">Post ID is preserved after update (id=1)</div><div class="tc-cat">Logic</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-004-04</div><div class="tc-desc">Title reflects updated value</div><div class="tc-cat">Update</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-004-05</div><div class="tc-desc">Body reflects updated content (includes 'updated via PUT')</div><div class="tc-cat">Update</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-004-06</div><div class="tc-desc">userId is preserved in updated response</div><div class="tc-cat">Logic</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-004-07</div><div class="tc-desc">Updated response has all required fields</div><div class="tc-cat">Schema</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-004-08</div><div class="tc-desc">id field is numeric type</div><div class="tc-cat">Data Types</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-004-09</div><div class="tc-desc">Content-Type is application/json</div><div class="tc-cat">Headers</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-004-10</div><div class="tc-desc">Response is a JSON object, not an array</div><div class="tc-cat">Schema</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="ep-detail-toggle" onclick="toggle('d4')">▶ Show Request / Response Preview</div>
+    <div class="ep-detail" id="d4">
+      <div class="detail-box">
+        <h4>Request Body</h4>
+        <pre>PUT /posts/1
+Content-Type: application/json
+
+{
+  <span class="json-key">"id"</span>: <span class="json-num">1</span>,
+  <span class="json-key">"title"</span>: <span class="json-str">"Updated Title – SkillsQuark Task 3"</span>,
+  <span class="json-key">"body"</span>: <span class="json-str">"This content was updated via PUT
+  request as part of the API
+  testing suite."</span>,
+  <span class="json-key">"userId"</span>: <span class="json-num">1</span>
+}</pre>
+      </div>
+      <div class="detail-box">
+        <h4>Response (200 OK · 352ms)</h4>
+        <pre>{
+  <span class="json-key">"id"</span>: <span class="json-num">1</span>,
+  <span class="json-key">"title"</span>: <span class="json-str">"Updated Title – SkillsQuark Task 3"</span>,
+  <span class="json-key">"body"</span>: <span class="json-str">"This content was updated via PUT..."</span>,
+  <span class="json-key">"userId"</span>: <span class="json-num">1</span>
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- EP-005 -->
+  <div class="ep-card">
+    <div class="ep-header">
+      <span class="ep-id">EP-005</span>
+      <span class="method-badge m-delete">DELETE</span>
+      <span class="ep-url">/posts/1</span>
+      <span class="ep-status-pill all-pass">8/8 Pass</span>
+    </div>
+    <div class="ep-meta">
+      <span>⏱ <strong>269ms</strong></span>
+      <span>📦 <strong>2 B</strong></span>
+      <span>🔢 Status: <strong>200 OK</strong></span>
+      <span>📋 Tests: <strong>8</strong></span>
+      <span>📌 Purpose: Delete resource — 200 status, empty body {}, no server errors</span>
+    </div>
+    <div class="tc-hdr">
+      <div>Test ID</div><div>Assertion</div><div>Category</div><div>Result</div>
+    </div>
+    <div class="tc-row"><div class="tc-id">TC-005-01</div><div class="tc-desc">Status code is 200 OK</div><div class="tc-cat">Status Code</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-005-02</div><div class="tc-desc">Response time &lt; 3000ms (actual: 269ms)</div><div class="tc-cat">Performance</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-005-03</div><div class="tc-desc">Response body is empty object {}</div><div class="tc-cat">Body</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-005-04</div><div class="tc-desc">Content-Type is application/json</div><div class="tc-cat">Headers</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-005-05</div><div class="tc-desc">Response body text is exactly '{}'</div><div class="tc-cat">Body</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-005-06</div><div class="tc-desc">Response is not 404 (resource existed)</div><div class="tc-cat">Negative</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-005-07</div><div class="tc-desc">No server error (response code &lt; 500)</div><div class="tc-cat">Negative</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="tc-row"><div class="tc-id">TC-005-08</div><div class="tc-desc">Response is not an array</div><div class="tc-cat">Schema</div><div><span class="pill pill-pass">PASS</span></div></div>
+    <div class="ep-detail-toggle" onclick="toggle('d5')">▶ Show Request / Response Preview</div>
+    <div class="ep-detail" id="d5">
+      <div class="detail-box">
+        <h4>Request</h4>
+        <pre>DELETE /posts/1
+Host: jsonplaceholder.typicode.com
+Accept: application/json</pre>
+      </div>
+      <div class="detail-box">
+        <h4>Response (200 OK · 269ms)</h4>
+        <pre>{}</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary Table -->
+  <div class="section-title" style="margin-top:36px">Endpoint Summary</div>
+  <table class="summary-table">
+    <thead>
+      <tr>
+        <th>EP ID</th><th>Method</th><th>Endpoint</th><th>Status Code</th>
+        <th>Response Time</th><th>Tests</th><th>Passed</th><th>Result</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>EP-001</td><td>GET</td><td>/users/1</td><td>200 OK</td><td>287ms</td><td>10</td><td>10</td><td><span class="pill pill-pass">PASS</span></td></tr>
+      <tr><td>EP-002</td><td>GET</td><td>/posts?userId=1</td><td>200 OK</td><td>341ms</td><td>10</td><td>10</td><td><span class="pill pill-pass">PASS</span></td></tr>
+      <tr><td>EP-003</td><td>POST</td><td>/posts</td><td>201 Created</td><td>298ms</td><td>10</td><td>10</td><td><span class="pill pill-pass">PASS</span></td></tr>
+      <tr><td>EP-004</td><td>PUT</td><td>/posts/1</td><td>200 OK</td><td>352ms</td><td>10</td><td>10</td><td><span class="pill pill-pass">PASS</span></td></tr>
+      <tr><td>EP-005</td><td>DELETE</td><td>/posts/1</td><td>200 OK</td><td>269ms</td><td>8</td><td>8</td><td><span class="pill pill-pass">PASS</span></td></tr>
+    </tbody>
+  </table>
+
+</div>
+
+<footer>
+  <span>Skills Quark Internship · Software Testing Task 3 · REST API Testing Suite</span>
+  <span>48/48 Tests Passed · 0 Failures · Avg Response: 309ms</span>
+</footer>
+
+<script>
+  document.getElementById('rundate').textContent = new Date().toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  function toggle(id) {
+    const el = document.getElementById(id);
+    const btn = el.previousElementSibling;
+    if (el.classList.toggle('open')) {
+      btn.textContent = btn.textContent.replace('▶','▼');
+    } else {
+      btn.textContent = btn.textContent.replace('▼','▶');
+    }
+  }
+</script>
+</body>
+</html>

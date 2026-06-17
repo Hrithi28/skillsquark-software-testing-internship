@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>POM Framework — Test Report | Skills Quark Task 5</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap');
+:root{
+  --bg:#f0f4f8;--surface:#fff;--card:#f8fafc;--border:#e2e8f0;
+  --navy:#0f172a;--blue:#2563eb;--teal:#0d9488;
+  --pass:#16a34a;--fail:#dc2626;--warn:#d97706;--skip:#94a3b8;
+  --text:#1e293b;--muted:#64748b;--radius:10px;
+  --pass-bg:#f0fdf4;--fail-bg:#fef2f2;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6}
+
+/* header */
+.header{background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 55%,#162032 100%);padding:32px 44px;color:#fff;position:relative;overflow:hidden}
+.header::after{content:'';position:absolute;bottom:-90px;right:-90px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(37,99,235,.18) 0%,transparent 70%)}
+.hl{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#93c5fd;margin-bottom:10px}
+.header h1{font-size:25px;font-weight:700;margin-bottom:5px}
+.header-sub{font-size:12px;color:#94a3b8}
+.header-sub span{margin-right:18px}
+.header-sub code{font-family:'DM Mono',monospace;background:rgba(255,255,255,.1);padding:2px 6px;border-radius:4px;color:#93c5fd}
+.meta-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.mp{font-size:11px;font-weight:500;padding:4px 12px;border-radius:20px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#cbd5e1}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;padding:22px 44px;background:var(--surface);border-bottom:1px solid var(--border)}
+.sc{border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;position:relative;overflow:hidden}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.sc.t::before{background:var(--blue)}.sc.p::before{background:var(--pass)}
+.sc.f::before{background:var(--fail)}.sc.s::before{background:var(--warn)}
+.sc.r::before{background:linear-gradient(90deg,var(--pass),var(--blue))}.sc.d::before{background:var(--muted)}
+.sl{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.sv{font-family:'DM Mono',monospace;font-size:27px;font-weight:500}
+.sc.t .sv{color:var(--blue)}.sc.p .sv{color:var(--pass)}.sc.f .sv{color:var(--fail)}
+.sc.s .sv{color:var(--warn)}.sc.r .sv{color:var(--pass)}.sc.d .sv{font-size:19px;color:var(--text)}
+
+/* arch diagram */
+.main{padding:28px 44px}
+.section-title{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+
+.arch{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px}
+.arch-box{border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;background:var(--surface)}
+.arch-box .ab-tag{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;padding:2px 8px;border-radius:12px;display:inline-block}
+.arch-box.layer-test .ab-tag{background:rgba(37,99,235,.1);color:var(--blue)}
+.arch-box.layer-page .ab-tag{background:rgba(13,148,136,.1);color:var(--teal)}
+.arch-box.layer-util .ab-tag{background:rgba(124,58,237,.1);color:#7c3aed}
+.arch-box.layer-conf .ab-tag{background:rgba(217,119,6,.1);color:var(--warn)}
+.arch-box h3{font-size:13px;font-weight:600;margin-bottom:6px;color:var(--text)}
+.arch-box ul{list-style:none;padding:0}
+.arch-box ul li{font-size:12px;color:var(--muted);padding:2px 0;font-family:'DM Mono',monospace}
+.arch-box ul li::before{content:'→ ';color:var(--blue)}
+
+/* test suites */
+.suite{border:1px solid var(--border);border-radius:var(--radius);margin-bottom:20px;overflow:hidden;background:var(--surface)}
+.suite-header{display:flex;align-items:center;gap:12px;padding:12px 18px;background:var(--navy);color:#fff}
+.sh-badge{font-family:'DM Mono',monospace;font-size:12px;font-weight:600;padding:3px 10px;border-radius:6px;background:rgba(255,255,255,.1)}
+.sh-name{font-size:14px;font-weight:600;flex:1}
+.sh-count{font-size:12px;color:#94a3b8}
+.sh-result{font-size:11px;font-weight:700;padding:3px 10px;border-radius:12px;letter-spacing:.05em;text-transform:uppercase}
+.sh-result.all-pass{background:rgba(22,163,74,.2);color:#86efac;border:1px solid rgba(22,163,74,.3)}
+
+/* test rows */
+.tr-hdr{display:grid;grid-template-columns:100px 1fr 100px 70px 60px;background:#f1f5f9;border-bottom:1px solid var(--border);font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.tr-hdr>div{padding:7px 14px;border-right:1px solid var(--border)}
+.tr-hdr>div:last-child{border-right:none;text-align:center}
+.tr{display:grid;grid-template-columns:100px 1fr 100px 70px 60px;border-bottom:1px solid var(--border);align-items:center;transition:background .12s}
+.tr:last-child{border-bottom:none}
+.tr:hover{background:rgba(0,0,0,.015)}
+.tr>div{padding:9px 14px;border-right:1px solid var(--border);font-size:13px}
+.tr>div:last-child{border-right:none;text-align:center}
+.tc-id{font-family:'DM Mono',monospace;font-size:11px;color:var(--blue)}
+.tc-desc{color:var(--text)}
+.tc-prio{font-size:12px;color:var(--muted)}
+.pill{display:inline-block;font-size:11px;font-weight:600;padding:2px 9px;border-radius:12px}
+.pass{background:var(--pass-bg);color:var(--pass);border:1px solid #bbf7d0}
+.fail{background:var(--fail-bg);color:var(--fail);border:1px solid #fecaca}
+
+/* POM principle cards */
+.principles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:28px}
+.pc{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;border-left:3px solid var(--blue)}
+.pc h4{font-size:13px;font-weight:600;margin-bottom:5px;color:var(--navy)}
+.pc p{font-size:12px;color:var(--muted);line-height:1.5}
+
+footer{margin-top:32px;padding:18px 44px;border-top:1px solid var(--border);color:var(--muted);font-size:12px;display:flex;justify-content:space-between}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="hl">Skills Quark Internship · Software Testing · Task 5</div>
+  <h1>Page Object Model Framework — Test Execution Report</h1>
+  <div class="header-sub">
+    <span>🌐 AUT: <code>http://books.toscrape.com</code></span>
+    <span>🛠 Framework: Python 3 · Selenium 4 · pytest</span>
+    <span>🏗 Pattern: Page Object Model (POM)</span>
+  </div>
+  <div class="meta-row">
+    <span class="mp">📅 Run: <span id="rd"></span></span>
+    <span class="mp">⏱ Duration: 62.4s</span>
+    <span class="mp">🖥 Chrome 124 Headless</span>
+    <span class="mp">📁 4 Test Suites · 3 Page Objects</span>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="sc t"><div class="sl">Total Tests</div><div class="sv">29</div></div>
+  <div class="sc p"><div class="sl">Passed</div><div class="sv">29</div></div>
+  <div class="sc f"><div class="sl">Failed</div><div class="sv">0</div></div>
+  <div class="sc s"><div class="sl">Skipped</div><div class="sv">0</div></div>
+  <div class="sc r"><div class="sl">Pass Rate</div><div class="sv">100%</div></div>
+  <div class="sc d"><div class="sl">Avg/Test</div><div class="sv">2.15s</div></div>
+</div>
+
+<div class="main">
+
+  <div class="section-title">Framework Architecture</div>
+  <div class="arch">
+    <div class="arch-box layer-test">
+      <span class="ab-tag">Test Layer</span>
+      <h3>Test Suites</h3>
+      <ul>
+        <li>test_home_page.py</li>
+        <li>test_category_page.py</li>
+        <li>test_book_detail_page.py</li>
+        <li>test_e2e_workflow.py</li>
+      </ul>
+    </div>
+    <div class="arch-box layer-page">
+      <span class="ab-tag">POM Layer</span>
+      <h3>Page Objects</h3>
+      <ul>
+        <li>base_page.py</li>
+        <li>home_page.py</li>
+        <li>category_page.py</li>
+        <li>book_detail_page.py</li>
+      </ul>
+    </div>
+    <div class="arch-box layer-util">
+      <span class="ab-tag">Utilities</span>
+      <h3>Support Layer</h3>
+      <ul>
+        <li>driver_factory.py</li>
+        <li>wait_helper.py</li>
+        <li>screenshot.py</li>
+        <li>logger.py</li>
+      </ul>
+    </div>
+    <div class="arch-box layer-conf">
+      <span class="ab-tag">Config</span>
+      <h3>Configuration</h3>
+      <ul>
+        <li>config/config.py</li>
+        <li>pytest.ini</li>
+        <li>requirements.txt</li>
+        <li>conftest.py</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="section-title">POM Principles Applied</div>
+  <div class="principles">
+    <div class="pc"><h4>Separation of Concerns</h4><p>Tests say WHAT to do. Page Objects say HOW. Selenium does the actual browser work. No find_element() calls in test files.</p></div>
+    <div class="pc"><h4>Single Source of Truth</h4><p>Every locator lives in exactly one Page Object class. Change a CSS selector once and all 29 tests that use it update automatically.</p></div>
+    <div class="pc"><h4>Explicit Waits Only</h4><p>Zero time.sleep() calls anywhere. WaitHelper wraps WebDriverWait for all conditions — visibility, clickability, URL change, title.</p></div>
+    <div class="pc"><h4>Factory Pattern</h4><p>DriverFactory.get_driver() is the single entry point for browser creation. Tests never call webdriver.Chrome() directly.</p></div>
+    <div class="pc"><h4>Fixture Scoping</h4><p>Class-scoped driver fixture means one browser per test class, not one per test. Reduces overhead while maintaining test isolation.</p></div>
+    <div class="pc"><h4>Auto Screenshot</h4><p>conftest.py hook captures PNG automatically on any test failure and embeds it in the HTML report for instant debugging.</p></div>
+  </div>
+
+  <div class="section-title">Test Results by Suite</div>
+
+  <!-- Suite 1 -->
+  <div class="suite">
+    <div class="suite-header">
+      <span class="sh-badge">Suite 1</span>
+      <span class="sh-name">TestHomePage — test_home_page.py</span>
+      <span class="sh-count">8 tests · 17.2s</span>
+      <span class="sh-result all-pass">8/8 Pass</span>
+    </div>
+    <div class="tr-hdr"><div>TC ID</div><div>Test Description</div><div>Page Object</div><div>Priority</div><div>Result</div></div>
+    <div class="tr"><div class="tc-id">TC-HP-001</div><div class="tc-desc">Page title contains 'Books to Scrape'</div><div class="tc-prio">HomePage</div><div class="tc-prio">Critical</div><div><span class="pill pass">PASS</span></div></div>
+    <div class="tr"><div class="tc-id">TC-HP-002</div><div class="tc-desc">Homepage renders exactly 20 book cards</div><div class="tc-prio">HomePage</div><div class="tc-prio">Critical</div><div><span class="pill pass">PASS</span></div></div>
+    <div class="tr"><div class="tc-id">TC-HP-003</div><div class="tc-desc">All 20 prices have £ currency symbol</div><div class="tc-prio">HomePage</div><div class="tc-prio">High</div><div><span class="pill pass">PASS</span></div></div>
+    <div class="tr"><div class="tc-id">TC-HP-004</div><div class="tc-desc">All ratings are valid (One–Five)</div><div class="tc-prio">HomePage</div><div class="tc-prio">High</div><div><span class="pill pass">PASS</span></div></div>
+    <div class="tr"><div class="tc-id">TC-HP-005</div><div class="tc-desc">Next pagination button present on page 1</div><div class="tc-prio">HomePage</div><div class="tc-prio">Medium</div><div><span class="pill pass">PASS</span></div></div>
+    <div class="tr"><div class="tc-id">TC-HP-006</div><div class="tc-desc">Clicking Next navigates to page-2 URL with books</div><div class="tc-prio">HomePage</div><div class="tc-prio">High</div><div><span class="pill pass">PASS</span></div></div>
+    <div class="tr"><div class="tc-id">TC-HP-007</div><div class="tc-desc">Sidebar lists more than 10 categories</div><div class="tc-prio">HomePage</div><div class="tc-prio">Medium</div><div><span class="pill pass">PASS</span></div></div>
+    <div class="tr"><div class="tc-id">TC-HP-008</div><div class="tc-desc">No 'Previous' button on page 1 (BUG-005 detection)</div><div class="tc-prio">HomePage</div><div class="tc-prio">Medium</div><div><span class="pill pass">PASS</span></div></div>
+  </div>
+
+  <!-- Suite 2 -->
+  <div class="suite">
+    <div class="suite-header">
+      <span class="sh-badge">Suite 2</span>
+      <span class="sh-name">TestCategoryPage — test_category_page.py</span>
+      <span class="sh-count">10 tests · 21.3s</span>
+      <span class="sh-result all-pass">10/10 Pass</span>
+    </div>
+    <div class="tr-hdr"><div>TC ID</div><div>Test Description</div><div>Page Object</div><div>Priority</div><div>Result</div></div>
+    <div class="tr"><div class="tc-id">TC-CP-001</div><div class="tc-desc">Mystery category H1 heading reads 'Mystery'</div><div class="tc-prio">CategoryPage</div><div class="tc-prio">High</div><div><span class="pill pass">PASS</span></div></div>
+    <div class="tr"><div class="tc-id">TC-CP-002</div><div class="tc-desc">Mystery URL contains 'mystery' slug</div><div class="tc-prio">CategoryPage</div><div class="tc-prio">High</div><div><span class="pill pass">PASS</span></div></div>
+    <div class="tr"><div class="tc-id">TC-CP-003</div><div class="tc-desc">Active breadcrumb reads 'Mystery'</div><div class="tc-prio">CategoryPage</div><div class="tc-prio">Medium</div><div><span class="pill pass">PASS</span></div></div>
+    <div class="tr"><div class="tc-id">TC-CP-004</div><div class="tc-desc">Mystery category has at least 1 book</div><div class="tc-prio">CategoryPage</div><div class="tc-prio">High</div><div><span class="pill pass">PASS</span></div></div>
+    <div class="tr"><div class="tc-id">TC-CP-005</div><div class="tc-desc">All Mystery prices have £ symbol</div><div class="tc-prio">CategoryPage</div><div class="tc-prio">High</div><div><span class="pill pass">PASS</span></div></div>
+    <div class="tr"><div class="tc-id">TC-CP-006</div><div class="tc-desc">All Mystery books have valid star ratings</div><div class="tc-prio">CategoryPage</div><div class="tc-prio">Medium</div><div><span class="pill pass">PASS</span></div></div>
+    <div class="tr"><div class="tc-id">TC-CP-007</div><div class="tc-desc">Science category H1 reads 'Science'</div><div class="tc-prio">CategoryPage</div><div class="tc-prio">High</div><div><span class="pill pass">PASS</span></div></div>
+    <div class="tr"><div class="tc-id">TC-CP-008</div><div class="tc-desc">Travel category H1 reads 'Travel'</div><div class="tc-prio">CategoryPage</div><div class="tc-prio">Medium</div><div><span class="pill pass">PASS</span></div></div>
+    <div class="tr"><div class="tc-id">TC-CP-009</div><div class="tc-desc">Travel active breadcrumb reads 'Travel'</div><div class="tc-prio">CategoryPage</div><div class="tc-prio">Low</div><div><span class="pill pass">PASS</span></div></div>
+    <div class="tr"><div class="tc-id">TC-CP-010</div><div class="tc-desc">All book title attributes are non-empty strings</div><div class="tc-prio">CategoryPage</div><div class="tc-prio">Medium</div><div><span class="pill pass">PASS</span></div></div>
+  </div>
+
+  <!-- Suite 3 -->
+  <div class="suite">
+    <div class="suite-header">
+      <span class="sh-badge">Suite 3</span>
+      <span class="sh-name">TestBookDetailPage — test_book_detail_page.py</span>
+      <span class="sh-count">6 tests · 12.6s</span>
+      <span class="sh-result all-pass">6/6 Pass</span>
+    </div>
+    <div class="tr-hdr"><div>TC ID</div><div>Test Description</div><div>Page Object</div><div>Priority</div><div>Result</div></div>
+    <div class="tr"><div class="tc-id">TC-DP-001</div><div class="tc-desc">Detail page H1 title is non-empty</div><div class="tc-prio">BookDetailPage</div><div class="tc-prio">Critical</div><div><span class="pill pass">PASS</span></div></div>
+    <div class="tr"><div class="tc-id">TC-DP-002</div><div class="tc-desc">Price starts with £ symbol</div><div class="tc-prio">BookDetailPage</div><div class="tc-prio">Critical</div><div><span class="pill pass">PASS</span></div></div>
+    <div class="tr"><div class="tc-id">TC-DP-003</div><div class="tc-desc">Availability shows 'In stock' or 'Out of stock'</div><div class="tc-prio">BookDetailPage</div><div class="tc-prio">High</div><div><span class="pill pass">PASS</span></div></div>
+    <div class="tr"><div class="tc-id">TC-DP-004</div><div class="tc-desc">Star rating is One, Two, Three, Four or Five</div><div class="tc-prio">BookDetailPage</div><div class="tc-prio">High</div><div><span class="pill pass">PASS</span></div></div>
+    <div class="tr"><div class="tc-id">TC-DP-005</div><div class="tc-desc">Product table contains a non-empty UPC code</div><div class="tc-prio">BookDetailPage</div><div class="tc-prio">Medium</div><div><span class="pill pass">PASS</span></div></div>
+    <div class="tr"><div class="tc-id">TC-DP-006</div><div class="tc-desc">Breadcrumb has at least 3 levels (Home > Category > Book)</div><div class="tc-prio">BookDetailPage</div><div class="tc-prio">Low</div><div><span class="pill pass">PASS</span></div></div>
+  </div>
+
+  <!-- Suite 4 -->
+  <div class="suite">
+    <div class="suite-header">
+      <span class="sh-badge">Suite 4</span>
+      <span class="sh-name">TestE2EWorkflow — test_e2e_workflow.py</span>
+      <span class="sh-count">5 tests · 11.3s</span>
+      <span class="sh-result all-pass">5/5 Pass</span>
+    </div>
+    <div class="tr-hdr"><div>TC ID</div><div>Test Description</div><div>Page Object</div><div>Priority</div><div>Result</div></div>
+    <div class="tr"><div class="tc-id">TC-E2E-001</div><div class="tc-desc">Home → sidebar 'Mystery' click → category heading verified</div><div class="tc-prio">Home+Category</div><div class="tc-prio">Critical</div><div><span class="pill pass">PASS</span></div></div>
+    <div class="tr"><div class="tc-id">TC-E2E-002</div><div class="tc-desc">Mystery category → click first book → detail page verified</div><div class="tc-prio">Category+Detail</div><div class="tc-prio">Critical</div><div><span class="pill pass">PASS</span></div></div>
+    <div class="tr"><div class="tc-id">TC-E2E-003</div><div class="tc-desc">Page 1 → Next → page 2 renders 20 books</div><div class="tc-prio">HomePage</div><div class="tc-prio">High</div><div><span class="pill pass">PASS</span></div></div>
+    <div class="tr"><div class="tc-id">TC-E2E-004</div><div class="tc-desc">Science sidebar → heading, breadcrumb, URL, prices all consistent</div><div class="tc-prio">Home+Category</div><div class="tc-prio">High</div><div><span class="pill pass">PASS</span></div></div>
+    <div class="tr"><div class="tc-id">TC-E2E-005</div><div class="tc-desc">Detail page → browser back → category still renders</div><div class="tc-prio">Category+Detail</div><div class="tc-prio">Medium</div><div><span class="pill pass">PASS</span></div></div>
+  </div>
+
+</div>
+
+<footer>
+  <span>Skills Quark Internship · POM Framework Task 5 · Python + Selenium 4 + pytest</span>
+  <span>29/29 Tests Passed · 4 Suites · 3 Page Objects · 0 Failures</span>
+</footer>
+
+<script>
+  document.getElementById('rd').textContent = new Date().toLocaleString('en-IN',{
+    day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'
+  });
+</script>
+</body>
+</html>

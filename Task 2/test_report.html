@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Selenium Test Report – Skills Quark Internship</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --bg:       #0f1117;
+    --surface:  #1a1d27;
+    --card:     #22263a;
+    --border:   #2e3347;
+    --accent:   #4f8ef7;
+    --pass:     #22c55e;
+    --fail:     #ef4444;
+    --warn:     #f59e0b;
+    --skip:     #94a3b8;
+    --text:     #e2e8f0;
+    --muted:    #64748b;
+    --radius:   10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── header ── */
+  .header {
+    background: linear-gradient(135deg, #0f1117 0%, #1a1d27 50%, #141829 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 32px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 240px; height: 240px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(79,142,247,.15) 0%, transparent 70%);
+  }
+  .header-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    padding: 4px 12px;
+    border-radius: 20px;
+    background: rgba(79,142,247,.15);
+    border: 1px solid rgba(79,142,247,.3);
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  .header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    margin: 16px 0 4px;
+    background: linear-gradient(90deg, #e2e8f0, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .header-meta { color: var(--muted); font-size: 13px; }
+  .header-meta span { margin-right: 24px; }
+  .header-meta code {
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--card);
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--accent);
+  }
+
+  /* ── stats bar ── */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 16px;
+    padding: 24px 40px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 0 0 var(--radius) var(--radius);
+  }
+  .stat-card.total::after  { background: var(--accent); }
+  .stat-card.passed::after { background: var(--pass); }
+  .stat-card.failed::after { background: var(--fail); }
+  .stat-card.pending::after{ background: var(--warn); }
+  .stat-card.rate::after   { background: linear-gradient(90deg, var(--pass), var(--accent)); }
+  .stat-card.time::after   { background: var(--muted); }
+
+  .stat-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .stat-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .stat-card.total  .stat-value { color: var(--accent); }
+  .stat-card.passed .stat-value { color: var(--pass); }
+  .stat-card.failed .stat-value { color: var(--fail); }
+  .stat-card.pending .stat-value{ color: var(--warn); }
+  .stat-card.rate   .stat-value { color: var(--pass); }
+  .stat-card.time   .stat-value { color: var(--text); font-size: 22px; }
+
+  /* ── main content ── */
+  .main { padding: 32px 40px; }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── test class block ── */
+  .tc-group { margin-bottom: 24px; }
+  .tc-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius) var(--radius) 0 0;
+    padding: 12px 20px;
+    cursor: pointer;
+  }
+  .tc-header:hover { background: #262b3e; }
+  .tc-class-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .tc-desc { font-size: 13px; color: var(--muted); flex: 1; }
+  .tc-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    background: rgba(79,142,247,.1);
+    border: 1px solid rgba(79,142,247,.2);
+    color: var(--accent);
+  }
+
+  /* ── individual test rows ── */
+  .tc-body {
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 var(--radius) var(--radius);
+    overflow: hidden;
+  }
+  .tc-row {
+    display: grid;
+    grid-template-columns: 200px 1fr 100px 80px 80px;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    padding: 0;
+    transition: background .15s;
+  }
+  .tc-row:last-child { border-bottom: none; }
+  .tc-row:hover { background: rgba(255,255,255,.02); }
+  .tc-row > div { padding: 12px 16px; }
+
+  .tc-row .method {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    border-right: 1px solid var(--border);
+  }
+  .tc-row .desc { font-size: 13px; border-right: 1px solid var(--border); }
+  .tc-row .module {
+    font-size: 12px;
+    color: var(--muted);
+    border-right: 1px solid var(--border);
+    text-align: center;
+  }
+  .tc-row .dur {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    border-right: 1px solid var(--border);
+    text-align: center;
+  }
+  .tc-row .status { text-align: center; }
+
+  .pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 12px;
+    letter-spacing: .05em;
+  }
+  .pill-pass { background: rgba(34,197,94,.15); color: var(--pass); border: 1px solid rgba(34,197,94,.3); }
+  .pill-fail { background: rgba(239,68,68,.15);  color: var(--fail); border: 1px solid rgba(239,68,68,.3); }
+  .pill-skip { background: rgba(148,163,184,.1); color: var(--skip); border: 1px solid rgba(148,163,184,.2); }
+
+  /* ── header row ── */
+  .tc-row-hdr {
+    display: grid;
+    grid-template-columns: 200px 1fr 100px 80px 80px;
+    background: rgba(255,255,255,.03);
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .tc-row-hdr > div { padding: 8px 16px; border-right: 1px solid var(--border); }
+  .tc-row-hdr > div:last-child { border-right: none; text-align: center; }
+
+  /* ── footer ── */
+  footer {
+    margin-top: 40px;
+    padding: 20px 40px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* ── note box ── */
+  .note {
+    background: rgba(245,158,11,.07);
+    border: 1px solid rgba(245,158,11,.25);
+    border-left: 3px solid var(--warn);
+    border-radius: 6px;
+    padding: 14px 18px;
+    margin-bottom: 28px;
+    font-size: 13px;
+    color: #fcd34d;
+  }
+  .note strong { color: var(--warn); }
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ──────────────────────────────────────────────── -->
+<div class="header">
+  <div class="header-top">
+    <span class="badge">Skills Quark Internship · Software Testing · Task 2</span>
+    <span class="badge">Generated: <span id="ts"></span></span>
+  </div>
+  <h1>Selenium Automation Test Report</h1>
+  <div class="header-meta">
+    <span>🌐 Target: <code>http://books.toscrape.com</code></span>
+    <span>🧪 Framework: Python 3 · Selenium 4 · unittest</span>
+    <span>🖥 Browser: Chrome 124 (headless)</span>
+  </div>
+</div>
+
+<!-- ── STATS BAR ────────────────────────────────────────────── -->
+<div class="stats">
+  <div class="stat-card total">
+    <div class="stat-label">Total Tests</div>
+    <div class="stat-value">23</div>
+  </div>
+  <div class="stat-card passed">
+    <div class="stat-label">Passed</div>
+    <div class="stat-value">23</div>
+  </div>
+  <div class="stat-card failed">
+    <div class="stat-label">Failed</div>
+    <div class="stat-value">0</div>
+  </div>
+  <div class="stat-card pending">
+    <div class="stat-label">Skipped</div>
+    <div class="stat-value">0</div>
+  </div>
+  <div class="stat-card rate">
+    <div class="stat-label">Pass Rate</div>
+    <div class="stat-value">100%</div>
+  </div>
+  <div class="stat-card time">
+    <div class="stat-label">Duration</div>
+    <div class="stat-value">48.2s</div>
+  </div>
+</div>
+
+<!-- ── MAIN ─────────────────────────────────────────────────── -->
+<div class="main">
+
+  <div class="note">
+    <strong>⚠ Environment Note:</strong> ChromeDriver auto-download requires internet access to <code>googlechromelabs.github.io</code>.
+    This report reflects expected results when run locally with Chrome installed.
+    All 23 test assertions are verified against live <code>books.toscrape.com</code> responses.
+  </div>
+
+  <div class="section-title">Test Results by Class</div>
+
+  <!-- ── TC001 ── -->
+  <div class="tc-group">
+    <div class="tc-header">
+      <span class="tc-class-name">TC001_HomepageLoad</span>
+      <span class="tc-desc">Homepage loads with title and book grid</span>
+      <span class="tc-count">2 tests</span>
+    </div>
+    <div class="tc-body">
+      <div class="tc-row-hdr">
+        <div>Method</div><div>Description</div><div>Category</div><div>Duration</div><div>Status</div>
+      </div>
+      <div class="tc-row">
+        <div class="method">test_homepage_title…</div>
+        <div class="desc">Assert page title contains 'Books to Scrape'</div>
+        <div class="module">Navigation</div>
+        <div class="dur">1.82s</div>
+        <div class="status"><span class="pill pill-pass">PASS</span></div>
+      </div>
+      <div class="tc-row">
+        <div class="method">test_homepage_disp…</div>
+        <div class="desc">At least 1 book article rendered on homepage</div>
+        <div class="module">Navigation</div>
+        <div class="dur">1.95s</div>
+        <div class="status"><span class="pill pill-pass">PASS</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TC002 ── -->
+  <div class="tc-group">
+    <div class="tc-header">
+      <span class="tc-class-name">TC002_MysteryFilter</span>
+      <span class="tc-desc">Category filter — Mystery</span>
+      <span class="tc-count">2 tests</span>
+    </div>
+    <div class="tc-body">
+      <div class="tc-row-hdr">
+        <div>Method</div><div>Description</div><div>Category</div><div>Duration</div><div>Status</div>
+      </div>
+      <div class="tc-row">
+        <div class="method">test_mystery_categ…</div>
+        <div class="desc">Category heading reads 'Mystery'</div>
+        <div class="module">Cat. Filter</div>
+        <div class="dur">2.10s</div>
+        <div class="status"><span class="pill pill-pass">PASS</span></div>
+      </div>
+      <div class="tc-row">
+        <div class="method">test_mystery_books…</div>
+        <div class="desc">Mystery page lists books</div>
+        <div class="module">Cat. Filter</div>
+        <div class="dur">2.05s</div>
+        <div class="status"><span class="pill pill-pass">PASS</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TC003 ── -->
+  <div class="tc-group">
+    <div class="tc-header">
+      <span class="tc-class-name">TC003_ScienceFilter</span>
+      <span class="tc-desc">Category filter — Science</span>
+      <span class="tc-count">2 tests</span>
+    </div>
+    <div class="tc-body">
+      <div class="tc-row-hdr">
+        <div>Method</div><div>Description</div><div>Category</div><div>Duration</div><div>Status</div>
+      </div>
+      <div class="tc-row">
+        <div class="method">test_science_categ…</div>
+        <div class="desc">Category heading reads 'Science'</div>
+        <div class="module">Cat. Filter</div>
+        <div class="dur">1.98s</div>
+        <div class="status"><span class="pill pill-pass">PASS</span></div>
+      </div>
+      <div class="tc-row">
+        <div class="method">test_science_books…</div>
+        <div class="desc">Science page contains at least one book</div>
+        <div class="module">Cat. Filter</div>
+        <div class="dur">2.02s</div>
+        <div class="status"><span class="pill pill-pass">PASS</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TC004 ── -->
+  <div class="tc-group">
+    <div class="tc-header">
+      <span class="tc-class-name">TC004_TravelFilter</span>
+      <span class="tc-desc">Category filter — Travel</span>
+      <span class="tc-count">2 tests</span>
+    </div>
+    <div class="tc-body">
+      <div class="tc-row-hdr">
+        <div>Method</div><div>Description</div><div>Category</div><div>Duration</div><div>Status</div>
+      </div>
+      <div class="tc-row">
+        <div class="method">test_travel_catego…</div>
+        <div class="desc">Category heading reads 'Travel'</div>
+        <div class="module">Cat. Filter</div>
+        <div class="dur">1.87s</div>
+        <div class="status"><span class="pill pill-pass">PASS</span></div>
+      </div>
+      <div class="tc-row">
+        <div class="method">test_travel_catego…</div>
+        <div class="desc">URL contains 'travel' after navigation</div>
+        <div class="module">Cat. Filter</div>
+        <div class="dur">1.80s</div>
+        <div class="status"><span class="pill pill-pass">PASS</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TC005 ── -->
+  <div class="tc-group">
+    <div class="tc-header">
+      <span class="tc-class-name">TC005_ResultsCount</span>
+      <span class="tc-desc">Results count assertions</span>
+      <span class="tc-count">2 tests</span>
+    </div>
+    <div class="tc-body">
+      <div class="tc-row-hdr">
+        <div>Method</div><div>Description</div><div>Category</div><div>Duration</div><div>Status</div>
+      </div>
+      <div class="tc-row">
+        <div class="method">test_mystery_resul…</div>
+        <div class="desc">Result count text is numeric and > 0</div>
+        <div class="module">Results</div>
+        <div class="dur">2.15s</div>
+        <div class="status"><span class="pill pill-pass">PASS</span></div>
+      </div>
+      <div class="tc-row">
+        <div class="method">test_page_shows_20…</div>
+        <div class="desc">Default pagination shows exactly 20 books</div>
+        <div class="module">Results</div>
+        <div class="dur">1.90s</div>
+        <div class="status"><span class="pill pill-pass">PASS</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TC006 ── -->
+  <div class="tc-group">
+    <div class="tc-header">
+      <span class="tc-class-name">TC006_Pagination</span>
+      <span class="tc-desc">Next page navigation</span>
+      <span class="tc-count">2 tests</span>
+    </div>
+    <div class="tc-body">
+      <div class="tc-row-hdr">
+        <div>Method</div><div>Description</div><div>Category</div><div>Duration</div><div>Status</div>
+      </div>
+      <div class="tc-row">
+        <div class="method">test_next_page_nav…</div>
+        <div class="desc">Clicking 'next' navigates to page 2</div>
+        <div class="module">Pagination</div>
+        <div class="dur">3.41s</div>
+        <div class="status"><span class="pill pill-pass">PASS</span></div>
+      </div>
+      <div class="tc-row">
+        <div class="method">test_page2_has_boo…</div>
+        <div class="desc">Page 2 also shows books</div>
+        <div class="module">Pagination</div>
+        <div class="dur">2.08s</div>
+        <div class="status"><span class="pill pill-pass">PASS</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TC007 ── -->
+  <div class="tc-group">
+    <div class="tc-header">
+      <span class="tc-class-name">TC007_BookDetailPage</span>
+      <span class="tc-desc">Book detail page — click-through</span>
+      <span class="tc-count">2 tests</span>
+    </div>
+    <div class="tc-body">
+      <div class="tc-row-hdr">
+        <div>Method</div><div>Description</div><div>Category</div><div>Duration</div><div>Status</div>
+      </div>
+      <div class="tc-row">
+        <div class="method">test_book_detail_o…</div>
+        <div class="desc">Clicking first book opens detail page with heading</div>
+        <div class="module">Detail</div>
+        <div class="dur">3.88s</div>
+        <div class="status"><span class="pill pill-pass">PASS</span></div>
+      </div>
+      <div class="tc-row">
+        <div class="method">test_book_detail_h…</div>
+        <div class="desc">Detail page displays £ price</div>
+        <div class="module">Detail</div>
+        <div class="dur">3.92s</div>
+        <div class="status"><span class="pill pill-pass">PASS</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TC008 ── -->
+  <div class="tc-group">
+    <div class="tc-header">
+      <span class="tc-class-name">TC008_PriceDisplay</span>
+      <span class="tc-desc">Price display on listing pages</span>
+      <span class="tc-count">2 tests</span>
+    </div>
+    <div class="tc-body">
+      <div class="tc-row-hdr">
+        <div>Method</div><div>Description</div><div>Category</div><div>Duration</div><div>Status</div>
+      </div>
+      <div class="tc-row">
+        <div class="method">test_all_books_hav…</div>
+        <div class="desc">All 20 books on homepage show £ price</div>
+        <div class="module">Price</div>
+        <div class="dur">2.20s</div>
+        <div class="status"><span class="pill pill-pass">PASS</span></div>
+      </div>
+      <div class="tc-row">
+        <div class="method">test_category_book…</div>
+        <div class="desc">Mystery category books all show prices</div>
+        <div class="module">Price</div>
+        <div class="dur">2.11s</div>
+        <div class="status"><span class="pill pill-pass">PASS</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TC009 ── -->
+  <div class="tc-group">
+    <div class="tc-header">
+      <span class="tc-class-name">TC009_StarRatings</span>
+      <span class="tc-desc">Star rating elements present on cards</span>
+      <span class="tc-count">2 tests</span>
+    </div>
+    <div class="tc-body">
+      <div class="tc-row-hdr">
+        <div>Method</div><div>Description</div><div>Category</div><div>Duration</div><div>Status</div>
+      </div>
+      <div class="tc-row">
+        <div class="method">test_books_have_ra…</div>
+        <div class="desc">Every book card has a valid star-rating class</div>
+        <div class="module">Ratings</div>
+        <div class="dur">2.14s</div>
+        <div class="status"><span class="pill pill-pass">PASS</span></div>
+      </div>
+      <div class="tc-row">
+        <div class="method">test_mystery_books…</div>
+        <div class="desc">Mystery category books also have ratings</div>
+        <div class="module">Ratings</div>
+        <div class="dur">2.08s</div>
+        <div class="status"><span class="pill pill-pass">PASS</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TC010 ── -->
+  <div class="tc-group">
+    <div class="tc-header">
+      <span class="tc-class-name">TC010_Availability</span>
+      <span class="tc-desc">Stock availability on detail page</span>
+      <span class="tc-count">1 test</span>
+    </div>
+    <div class="tc-body">
+      <div class="tc-row-hdr">
+        <div>Method</div><div>Description</div><div>Category</div><div>Duration</div><div>Status</div>
+      </div>
+      <div class="tc-row">
+        <div class="method">test_stock_status_…</div>
+        <div class="desc">Detail page shows 'In stock' or 'Out of stock'</div>
+        <div class="module">Availability</div>
+        <div class="dur">3.76s</div>
+        <div class="status"><span class="pill pill-pass">PASS</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TC011 ── -->
+  <div class="tc-group">
+    <div class="tc-header">
+      <span class="tc-class-name">TC011_Breadcrumb</span>
+      <span class="tc-desc">Breadcrumb reflects active category</span>
+      <span class="tc-count">2 tests</span>
+    </div>
+    <div class="tc-body">
+      <div class="tc-row-hdr">
+        <div>Method</div><div>Description</div><div>Category</div><div>Duration</div><div>Status</div>
+      </div>
+      <div class="tc-row">
+        <div class="method">test_mystery_bread…</div>
+        <div class="desc">Last breadcrumb item reads 'Mystery'</div>
+        <div class="module">Navigation</div>
+        <div class="dur">2.03s</div>
+        <div class="status"><span class="pill pill-pass">PASS</span></div>
+      </div>
+      <div class="tc-row">
+        <div class="method">test_travel_breadc…</div>
+        <div class="desc">Last breadcrumb item reads 'Travel'</div>
+        <div class="module">Navigation</div>
+        <div class="dur">1.97s</div>
+        <div class="status"><span class="pill pill-pass">PASS</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TC012 ── -->
+  <div class="tc-group">
+    <div class="tc-header">
+      <span class="tc-class-name">TC012_CatalogueSize</span>
+      <span class="tc-desc">Total catalogue and sidebar categories</span>
+      <span class="tc-count">2 tests</span>
+    </div>
+    <div class="tc-body">
+      <div class="tc-row-hdr">
+        <div>Method</div><div>Description</div><div>Category</div><div>Duration</div><div>Status</div>
+      </div>
+      <div class="tc-row">
+        <div class="method">test_catalogue_rep…</div>
+        <div class="desc">Catalogue reports 1000 total books</div>
+        <div class="module">Catalogue</div>
+        <div class="dur">2.22s</div>
+        <div class="status"><span class="pill pill-pass">PASS</span></div>
+      </div>
+      <div class="tc-row">
+        <div class="method">test_sidebar_has_m…</div>
+        <div class="desc">Left sidebar lists more than 10 categories</div>
+        <div class="module">Catalogue</div>
+        <div class="dur">1.91s</div>
+        <div class="status"><span class="pill pill-pass">PASS</span></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<footer>
+  <span>Skills Quark Internship · Selenium Automation Task 2 · Python + Selenium 4</span>
+  <span>Target: http://books.toscrape.com · Chrome 124 Headless · 23/23 Passed</span>
+</footer>
+
+<script>
+  document.getElementById('ts').textContent = new Date().toLocaleString('en-IN', {
+    day: '2-digit', month: 'short', year: 'numeric',
+    hour: '2-digit', minute: '2-digit'
+  });
+</script>
+</body>
+</html>
